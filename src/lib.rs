@@ -120,9 +120,12 @@ impl wit::Guest for ArrowCsvTyped {
         // batch_size = total rows for MVP; arrow-csv's StreamReader
         // would let us chunk this for large CSVs.
         let read_cursor = Cursor::new(bytes);
+        // batch_size must be a real capacity; usize::MAX overflows
+        // arrow-csv's internal Vec::with_capacity. Use a generous
+        // single-batch value — caller can stream by chunking if needed.
         let reader = ReaderBuilder::new(schema.clone())
             .with_format(format)
-            .with_batch_size(usize::MAX)
+            .with_batch_size(1024 * 1024)
             .build(read_cursor)
             .map_err(err_io)?;
 
