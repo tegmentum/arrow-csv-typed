@@ -1,0 +1,63 @@
+/// arrow-csv-typed — CSV reader exposed as a standalone WASI P2
+/// component. Wraps arrow-rs's arrow-csv crate with schema inference
+/// + typed-column output, no arrow:core dependency.
+///
+/// Same workaround-D pattern as arrow-ipc-typed: bytes cross the WIT
+/// boundary, the Rust side parses + downcasts, and the result is
+/// serialized as a per-type list<option<T>>. MVP scope: bool / int64 /
+/// float64 / string columns inferred automatically from the CSV
+/// content. Other types (date/timestamp/decimal/...) can be added
+/// later as arrow-csv already exposes them via the Schema.
+package arrow:csv-typed@0.1.0;
+
+interface read {
+    variant csv-error {
+        invalid-argument(string),
+        io-error(string),
+        parse-error(string),
+        other(string),
+    }
+
+    /// CSV column data. Mirrors the four shapes most pandas / numpy
+    /// users hit out of read_csv. arrow-csv emits other dtypes too
+    /// (date32, date64, timestamp, decimal), but those need richer
+    /// inference + extra plumbing on the Python side and are deferred
+    /// until a real consumer asks.
+    variant column-data {
+        bool-col(list<option<bool>>),
+        int64-col(list<option<s64>>),
+        float64-col(list<option<f64>>),
+        string-col(list<option<string>>),
+    }
+
+    record named-column {
+        name: string,
+        data: column-data,
+    }
+
+    /// Parsing options. The defaults mirror pandas `read_csv`: header
+    /// row at line 0, comma delimiter, infer schema from the first
+    /// 100 lines (set `max-records-for-inference` to 0 to use the
+    /// entire stream).
+    record read-options {
+        has-header: bool,
+        delimiter: u8,
+        max-records-for-inference: u32,
+    }
+
+    /// Single-batch read. Returns all rows in one batch — fine for
+    /// the typical small / medium CSV. Streaming + chunked reads
+    /// follow once a real consumer needs them.
+    read-csv: func(
+        bytes: list<u8>,
+        options: read-options,
+    ) -> result<list<named-column>, csv-error>;
+}
+
+world arrow-csv-typed-component {
+    export read;
+}
+
+world arrow-csv-typed-import {
+    import read;
+}

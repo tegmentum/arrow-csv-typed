@@ -1,0 +1,36 @@
+[package]
+name = "arrow-csv-typed-component"
+version = "0.1.0"
+edition = "2021"
+description = "Standalone Arrow CSV reader (workaround-D shape: bytes in, typed-columns out, no arrow:core resource sharing)."
+license = "Apache-2.0"
+
+[lib]
+crate-type = ["cdylib"]
+path = "src/lib.rs"
+
+[dependencies]
+arrow-array  = { version = "57.2", default-features = false }
+arrow-buffer = { version = "57.2", default-features = false }
+arrow-cast   = { version = "57.2", default-features = false }
+arrow-csv    = { version = "57.2", default-features = false }
+arrow-data   = { version = "57.2", default-features = false }
+arrow-schema = { version = "57.2", default-features = false }
+
+wit-bindgen = { version = "0.51", features = ["macros"] }
+
+[profile.release]
+opt-level = "s"
+lto = true
+strip = true
+codegen-units = 1
+
+# Pick up the local arrow-rs fork that has the wasm32 compression fix;
+# also brings consistent versions across arrow-{ipc,csv,compute}-typed.
+[patch.crates-io]
+arrow-array  = { path = "/Users/zacharywhitley/git/arrow-rs/arrow-array" }
+arrow-buffer = { path = "/Users/zacharywhitley/git/arrow-rs/arrow-buffer" }
+arrow-cast   = { path = "/Users/zacharywhitley/git/arrow-rs/arrow-cast" }
+arrow-csv    = { path = "/Users/zacharywhitley/git/arrow-rs/arrow-csv" }
+arrow-data   = { path = "/Users/zacharywhitley/git/arrow-rs/arrow-data" }
+arrow-schema = { path = "/Users/zacharywhitley/git/arrow-rs/arrow-schema" }
