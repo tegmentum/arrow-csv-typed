@@ -24,13 +24,3 @@ opt-level = "s"
 lto = true
 strip = true
 codegen-units = 1
-
-# Pick up the local arrow-rs fork that has the wasm32 compression fix;
-# also brings consistent versions across arrow-{ipc,csv,compute}-typed.
-[patch.crates-io]
-arrow-array  = { path = "/Users/zacharywhitley/git/arrow-rs/arrow-array" }
-arrow-buffer = { path = "/Users/zacharywhitley/git/arrow-rs/arrow-buffer" }
-arrow-cast   = { path = "/Users/zacharywhitley/git/arrow-rs/arrow-cast" }
-arrow-csv    = { path = "/Users/zacharywhitley/git/arrow-rs/arrow-csv" }
-arrow-data   = { path = "/Users/zacharywhitley/git/arrow-rs/arrow-data" }
-arrow-schema = { path = "/Users/zacharywhitley/git/arrow-rs/arrow-schema" }
